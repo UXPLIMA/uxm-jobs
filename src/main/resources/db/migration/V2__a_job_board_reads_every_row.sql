@@ -1,0 +1,11 @@
+-- The board of one job read a row for every job of every player.
+--
+-- SELECT player_id, experience FROM {prefix}employment WHERE job = ? ORDER BY experience DESC
+-- LIMIT ? is the board. The key on that table is (player_id, job), which answers what one player
+-- holds, and a filter on the job alone is not a prefix of it. So the database read the whole table
+-- and sorted it to hand back ten, on a table that grows with every player who ever took a job.
+--
+-- job leads because it is the equality, experience follows because it is the sort, and the two
+-- together are what makes the read stop at ten. It is the shape uxmLevels, uxmSkills and uxmHubPvp
+-- already carry for their own boards.
+CREATE INDEX {prefix}employment_board ON {prefix}employment (job, experience);
