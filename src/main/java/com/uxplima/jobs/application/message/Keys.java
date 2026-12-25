@@ -93,6 +93,7 @@ public enum Keys implements MessageKey {
             "no economy plugin answered, so jobs that pay money pay nothing; not on this server: <missing>"),
     DOCTOR_CURRENCIES_FOUND("admin.doctor.currencies.found", "<found>"),
     DOCTOR_CURRENCIES_FOUND_MISSING("admin.doctor.currencies.found-missing", "<found>; not on this server: <missing>"),
+    DOCTOR_STORAGE_ANSWERED("admin.doctor.storage.answered", "the database answered: <where>"),
     DOCTOR_STORAGE_SILENT(
             "admin.doctor.storage.silent", "the storage did not answer, so nobody can join a job or be paid"),
     DOCTOR_JOBS_NONE("admin.doctor.jobs.none", "no job was read, so there is nothing to join"),
