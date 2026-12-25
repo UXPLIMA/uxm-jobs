@@ -25,6 +25,7 @@ import com.uxplima.uxmlib.command.annotation.annotations.FromConfig;
 import com.uxplima.uxmlib.command.annotation.annotations.Permission;
 import com.uxplima.uxmlib.command.annotation.annotations.PlayerOnly;
 import com.uxplima.uxmlib.command.annotation.annotations.Subcommand;
+import com.uxplima.uxmlib.health.HealthLines;
 import com.uxplima.uxmlib.health.HealthReport;
 import com.uxplima.uxmlib.text.Text;
 import com.uxplima.uxmlib.text.language.LanguageChoices;
@@ -32,7 +33,7 @@ import com.uxplima.uxmlib.text.language.LanguageNames;
 import com.uxplima.uxmlib.text.message.Messages;
 import org.jspecify.annotations.Nullable;
 
-@FromConfig(value = AdminCommand.KEY, fallbackName = "uxmjobs", description = "Administer the plugin")
+@FromConfig(value = AdminCommand.KEY, fallbackName = "uxmjobs", description = "Manage the jobs")
 public final class AdminCommand {
 
     public static final String KEY = "uxmjobs";
@@ -93,7 +94,7 @@ public final class AdminCommand {
         messages.send(sender.bukkit(), Keys.USAGE);
     }
 
-    @FromConfig(value = "editor", fallbackName = "editor", description = "Open the in game editor")
+    @FromConfig(value = "editor", fallbackName = "editor", description = "Open the editor")
     @Permission("uxmjobs.admin.editor")
     @PlayerOnly
     public void editor(Sender sender) {
@@ -104,10 +105,7 @@ public final class AdminCommand {
         sender.player().ifPresent(editor::open);
     }
 
-    @FromConfig(
-            value = "doctor",
-            fallbackName = "doctor",
-            description = "Say how this plugin is, in one line per thing that can be wrong")
+    @FromConfig(value = "doctor", fallbackName = "doctor", description = "Check the plugin and list any problem")
     @Permission("uxmjobs.admin.doctor")
     public void doctor(Sender sender) {
         messages.send(sender.bukkit(), Keys.DOCTOR_HEADER);
@@ -115,6 +113,7 @@ public final class AdminCommand {
     }
 
     private void say(Sender sender, HealthReport report) {
+        HealthLines lines = new HealthLines(messages, Keys.DOCTOR_CHECKS);
         for (HealthReport.Entry entry : report.entries()) {
             messages.send(
                     sender.bukkit(),
@@ -123,13 +122,13 @@ public final class AdminCommand {
                         case WARN -> Keys.DOCTOR_WARN;
                         case FAIL -> Keys.DOCTOR_FAIL;
                     },
-                    Text.placeholder("check", entry.name()),
-                    Text.placeholder("said", entry.result().message()));
+                    Text.component("check", lines.name(sender.bukkit(), entry)),
+                    Text.component("said", lines.said(sender.bukkit(), entry)));
         }
         messages.send(sender.bukkit(), report.hasFailure() ? Keys.DOCTOR_UNWELL : Keys.DOCTOR_WELL);
     }
 
-    @FromConfig(value = "reload", fallbackName = "reload", description = "Read the configuration and the content again")
+    @FromConfig(value = "reload", fallbackName = "reload", description = "Reload the config and content files")
     @Permission("uxmjobs.admin.reload")
     public void reload(Sender sender) {
         long startedAt = System.nanoTime();
@@ -144,13 +143,13 @@ public final class AdminCommand {
         messages.send(sender.bukkit(), Keys.RELOADED, Text.placeholder("ms", String.valueOf(millis)));
     }
 
-    @FromConfig(value = "version", fallbackName = "version", description = "Read the version this server runs")
+    @FromConfig(value = "version", fallbackName = "version", description = "Show the plugin version")
     @Permission("uxmjobs.admin.version")
     public void version(Sender sender) {
         messages.send(sender.bukkit(), Keys.VERSION, Text.placeholder("version", version));
     }
 
-    @FromConfig(value = "experience", fallbackName = "experience", description = "Add experience to a job")
+    @FromConfig(value = "experience", fallbackName = "experience", description = "Give a player job experience")
     @Permission("uxmjobs.admin.experience")
     public void experience(
             Sender sender,
@@ -160,7 +159,7 @@ public final class AdminCommand {
         actions.giveExperience(sender.bukkit(), player, job, amount);
     }
 
-    @FromConfig(value = "setlevel", fallbackName = "setlevel", description = "Put a player at an exact level")
+    @FromConfig(value = "setlevel", fallbackName = "setlevel", description = "Set a player's job level")
     @Permission("uxmjobs.admin.setlevel")
     public void setLevel(
             Sender sender,
@@ -170,17 +169,14 @@ public final class AdminCommand {
         actions.setLevel(sender.bukkit(), player, job, level);
     }
 
-    @FromConfig(value = "admin-points", fallbackName = "points", description = "Add points")
+    @FromConfig(value = "admin-points", fallbackName = "points", description = "Give a player job points")
     @Permission("uxmjobs.admin.points")
     public void points(
             Sender sender, @Arg("player") @SuggestUsing(PlayerNames.KEY) String player, @Arg("amount") double amount) {
         actions.givePoints(sender.bukkit(), player, amount);
     }
 
-    @FromConfig(
-            value = "reset",
-            fallbackName = "reset",
-            description = "Take a player out of every job and off every board")
+    @FromConfig(value = "reset", fallbackName = "reset", description = "Reset a player's jobs")
     @Permission("uxmjobs.admin.reset")
     public void reset(Sender sender, @Arg("player") @SuggestUsing(PlayerNames.KEY) String player) {
         scheduler.async(() -> reset.reset(player)
@@ -191,10 +187,7 @@ public final class AdminCommand {
                                 sender.bukkit(), Keys.ADMIN_UNKNOWN_PLAYER, Text.placeholder("input", player))));
     }
 
-    @FromConfig(
-            value = "boost-start",
-            fallbackName = "boost start",
-            description = "Start a server wide boost that survives a restart")
+    @FromConfig(value = "boost-start", fallbackName = "boost start", description = "Start a boost for the whole server")
     @Permission("uxmjobs.admin.boost")
     public void startBoost(
             Sender sender,
@@ -203,7 +196,7 @@ public final class AdminCommand {
         actions.startBooster(sender.bukkit(), multiplier, minutes);
     }
 
-    @FromConfig(value = "boost-stop", fallbackName = "boost stop", description = "Stop the boost a command started")
+    @FromConfig(value = "boost-stop", fallbackName = "boost stop", description = "Stop the server boost")
     @Permission("uxmjobs.admin.boost")
     public void stopBoost(Sender sender) {
         actions.stopBooster(sender.bukkit());
@@ -212,7 +205,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "preview",
             fallbackName = "preview",
-            description = "Print what a job pays at levels 1, 10, 50 and 100, before anybody plays")
+            description = "Show what a job pays at levels 1, 10, 50 and 100")
     @Permission("uxmjobs.admin.preview")
     public void preview(Sender sender, @Arg("job") @SuggestUsing(JobSuggestions.KEY) String job) {
         actions.preview(sender.bukkit(), job);
@@ -221,41 +214,35 @@ public final class AdminCommand {
     @FromConfig(
             value = "report",
             fallbackName = "report",
-            description = "How much money this plugin created in the window, and from what")
+            description = "Show how much money jobs paid out, and for what")
     @Permission("uxmjobs.admin.report")
     public void report(Sender sender) {
         report.refresh();
         actions.report(sender.bukkit(), settings.current().report().windowMillis());
     }
 
-    @FromConfig(
-            value = "report-menu",
-            fallbackName = "report menu",
-            description = "The same report as a window, which is the shape the brief names")
+    @FromConfig(value = "report-menu", fallbackName = "report menu", description = "Open the payout report as a menu")
     @Permission("uxmjobs.admin.report")
     @PlayerOnly
     public void reportMenu(Sender sender) {
         reportWindow.openReport(player(sender));
     }
 
-    @FromConfig(
-            value = "alerts",
-            fallbackName = "alerts",
-            description = "The players whose income has left the distribution")
+    @FromConfig(value = "alerts", fallbackName = "alerts", description = "List players who earn far more than the rest")
     @Permission("uxmjobs.admin.report")
     public void alerts(Sender sender) {
         PluginSettings.Report report = settings.current().report();
         actions.alerts(sender.bukkit(), report.windowMillis(), report.alertMultiple(), report.alertMinimumSample());
     }
 
-    @FromConfig(value = "sign-update", fallbackName = "sign update", description = "Write every job sign again")
+    @FromConfig(value = "sign-update", fallbackName = "sign update", description = "Refresh every job sign")
     @Permission(JobSignListener.PERMISSION)
     public void signUpdate(Sender sender) {
         signWall.redrawAllSoon(count ->
                 messages.send(sender.bukkit(), Keys.SIGN_UPDATED, Text.placeholder("signs", String.valueOf(count))));
     }
 
-    @FromConfig(value = "prune", fallbackName = "prune", description = "Drop every row past its retention window now")
+    @FromConfig(value = "prune", fallbackName = "prune", description = "Delete records past their keep time")
     @Permission("uxmjobs.admin.prune")
     public void prune(Sender sender) {
         PluginSettings.Retention retention = settings.current().retention();
@@ -265,17 +252,14 @@ public final class AdminCommand {
     @FromConfig(
             value = "inspect",
             fallbackName = "inspect",
-            description = "What the operator is looking at, in the words a price table wants")
+            description = "Show the name a price table uses for what you look at")
     @Permission("uxmjobs.admin.inspect")
     @PlayerOnly
     public void inspect(Sender sender) {
         actions.inspect(player(sender));
     }
 
-    @FromConfig(
-            value = "zone-wand",
-            fallbackName = "zone wand",
-            description = "Put the zone wand in the operator's hand")
+    @FromConfig(value = "zone-wand", fallbackName = "zone wand", description = "Get the zone wand")
     @Permission(ZoneWandListener.PERMISSION)
     @PlayerOnly
     public void zoneWand(Sender sender) {
@@ -285,7 +269,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "zone-define",
             fallbackName = "zone define",
-            description = "Turn what the wand marked into a zone, written to its own file")
+            description = "Make a zone from the corners you marked")
     @Permission(ZoneWandListener.PERMISSION)
     @PlayerOnly
     public void zoneDefine(Sender sender, @Arg("zone") String zone) {
@@ -295,7 +279,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "zone-name",
             fallbackName = "zone name",
-            description = "Define a zone whose name the operator types into a screen")
+            description = "Make a zone and type its name in a window")
     @Permission(ZoneWandListener.PERMISSION)
     @PlayerOnly
     public void zoneName(Sender sender) {
@@ -308,7 +292,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "zone-delete",
             fallbackName = "zone delete",
-            description = "Take a zone away, and with it every block it still owed the world")
+            description = "Delete a zone and put its blocks back")
     @Permission(ZoneWandListener.PERMISSION)
     public void zoneDelete(Sender sender, @Arg("zone") String zone) {
         zones.delete(sender.bukkit(), zone);
@@ -317,7 +301,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "zone-list",
             fallbackName = "zone list",
-            description = "Every zone this server has, with its size and what money is worth inside it")
+            description = "List the zones with their size and bonus")
     @Permission(ZoneWandListener.PERMISSION)
     public void zoneList(Sender sender) {
         zones.list(sender.bukkit());
@@ -326,7 +310,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "zone-requirement",
             fallbackName = "zone requirement",
-            description = "Add one line to what a zone asks of a player before it pays the bonus")
+            description = "Add a requirement for a zone's bonus")
     @Permission(ZoneWandListener.PERMISSION)
     public void zoneRequirement(
             Sender sender, @Arg("zone") String zone, @Arg(value = "requirement", greedy = true) String requirement) {
@@ -336,7 +320,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "zone-requirements-clear",
             fallbackName = "zone requirements clear",
-            description = "Take every requirement off a zone")
+            description = "Remove every requirement of a zone")
     @Permission(ZoneWandListener.PERMISSION)
     public void zoneRequirementsClear(Sender sender, @Arg("zone") String zone) {
         zones.clearRequirements(sender.bukkit(), zone);
@@ -345,16 +329,13 @@ public final class AdminCommand {
     @FromConfig(
             value = "zone-regenerate",
             fallbackName = "zone regenerate",
-            description = "Put the blocks that are due back now")
+            description = "Put back the blocks that are due now")
     @Permission(ZoneWandListener.PERMISSION)
     public void zoneRegenerate(Sender sender) {
         zones.regenerate(sender.bukkit());
     }
 
-    @FromConfig(
-            value = "lang",
-            fallbackName = "lang",
-            description = "Say what language this player reads, and what else this server has")
+    @FromConfig(value = "lang", fallbackName = "lang", description = "Show your language and the ones you can pick")
     @PlayerOnly
     public void language(Sender sender) {
         Player player = player(sender);
@@ -365,10 +346,7 @@ public final class AdminCommand {
         messages.send(player, Keys.LANGUAGE_CHOICES, Text.component("languages", available(player)));
     }
 
-    @FromConfig(
-            value = "lang-set",
-            fallbackName = "lang set",
-            description = "Read this plugin in one language, whatever the client is set to")
+    @FromConfig(value = "lang-set", fallbackName = "lang set", description = "Choose the language you read")
     @PlayerOnly
     public void setLanguage(Sender sender, @Arg("language") @SuggestUsing(LanguageSuggestions.KEY) String language) {
         Player player = player(sender);
@@ -393,10 +371,7 @@ public final class AdminCommand {
         messages.send(player, Keys.LANGUAGE_CHANGED, Text.placeholder("language", LanguageNames.of(locale)));
     }
 
-    @FromConfig(
-            value = "lang-reset",
-            fallbackName = "lang reset",
-            description = "Follow the client again, as a player who never chose anything does")
+    @FromConfig(value = "lang-reset", fallbackName = "lang reset", description = "Go back to your game's language")
     @PlayerOnly
     public void resetLanguage(Sender sender) {
         Player player = player(sender);
@@ -410,7 +385,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "lang-set-player",
             fallbackName = "lang set-player",
-            description = "Set the language another player reads")
+            description = "Set another player's language")
     @Permission("uxmjobs.admin.language")
     public void setLanguageOf(
             Sender sender,
@@ -422,7 +397,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "lang-reset-player",
             fallbackName = "lang reset-player",
-            description = "Clear the language another player chose")
+            description = "Clear another player's language choice")
     @Permission("uxmjobs.admin.language")
     public void resetLanguageOf(Sender sender, @Arg("player") @SuggestUsing(PlayerNames.KEY) String name) {
         anotherPlayer().reset(sender.bukkit(), name);

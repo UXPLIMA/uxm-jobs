@@ -10,12 +10,15 @@ import java.util.Objects;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+
+import net.kyori.adventure.text.Component;
 
 import com.uxplima.jobs.application.port.EmploymentRepository;
 import com.uxplima.jobs.domain.Archive;
@@ -54,6 +57,7 @@ public final class SqlEmployments implements EmploymentRepository, Listener {
     private final PlayerNameSource names;
     private final Map<UUID, PlayerJobs> loaded = new ConcurrentHashMap<>();
     private final DataSynchronizer sync;
+    private final Supplier<Component> refusal;
 
     static final String CHANNEL = "uxmjobs:record";
 
@@ -63,7 +67,9 @@ public final class SqlEmployments implements EmploymentRepository, Listener {
             Scheduler scheduler,
             Logger logger,
             PlayerNameSource names,
-            DataSynchronizer sync) {
+            DataSynchronizer sync,
+            Supplier<Component> refusal) {
+        this.refusal = Objects.requireNonNull(refusal, "refusal");
         this.sync = Objects.requireNonNull(sync, "sync");
         this.storage = Objects.requireNonNull(storage, "storage");
         this.selectEmploymentSql =
@@ -172,9 +178,7 @@ public final class SqlEmployments implements EmploymentRepository, Listener {
             loaded.put(player, read(player));
         } catch (RuntimeException unreadable) {
             logger.error("Cannot read the jobs of {}", player, unreadable);
-            event.disallow(
-                    AsyncPlayerPreLoginEvent.Result.KICK_OTHER,
-                    net.kyori.adventure.text.Component.text("Your job record could not be read. Try again."));
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, refusal.get());
         }
     }
 
