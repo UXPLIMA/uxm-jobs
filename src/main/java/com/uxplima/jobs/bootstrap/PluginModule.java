@@ -355,8 +355,8 @@ final class PluginModule {
         plugin.getServer().getPluginManager().registerEvents(presence, plugin);
         presence.loadOnline(plugin.getServer().getOnlinePlayers(), scheduler::async);
 
-        SqlEmployments records =
-                new SqlEmployments(opened, storage, scheduler, plugin.getSLF4JLogger(), this::nameOf, sync);
+        SqlEmployments records = new SqlEmployments(
+                opened, storage, scheduler, plugin.getSLF4JLogger(), this::nameOf, sync, this::unreadable);
         jobPoints.attach(pointsAccount(records));
         SqlBlockLedger blockLedger = new SqlBlockLedger(opened, storage, scheduler, plugin.getSLF4JLogger());
         SqlDecayCounters decay = new SqlDecayCounters(opened, storage, plugin.getSLF4JLogger());
@@ -1193,6 +1193,11 @@ final class PluginModule {
                     resolvers,
                     scheduler);
         }
+    }
+
+    private net.kyori.adventure.text.Component unreadable() {
+        Messages open = Objects.requireNonNull(messages, "messages");
+        return open.render(open.catalog().defaultLocale(), null, Keys.JOB_UNREADABLE);
     }
 
     private List<com.uxplima.uxmlib.health.HealthCheck> healthChecks() {

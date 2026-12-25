@@ -27,10 +27,7 @@ import com.uxplima.uxmlib.command.annotation.annotations.Subcommand;
 import com.uxplima.uxmlib.text.Text;
 import com.uxplima.uxmlib.text.message.Messages;
 
-@FromConfig(
-        value = ContractCommand.KEY,
-        fallbackName = "contracts",
-        description = "The contracts you may sign and the ones you have")
+@FromConfig(value = ContractCommand.KEY, fallbackName = "contracts", description = "List the contracts you can sign")
 public final class ContractCommand {
 
     public static final String KEY = "contracts";
@@ -62,10 +59,7 @@ public final class ContractCommand {
         this.dialogs = Objects.requireNonNull(dialogs, "dialogs");
     }
 
-    @FromConfig(
-            value = "menu",
-            fallbackName = "menu",
-            description = "The window: choose a contract, and manage the one you signed")
+    @FromConfig(value = "menu", fallbackName = "menu", description = "Open the contracts menu")
     @PlayerOnly
     public void menu(Sender sender) {
         menus.openOffered(player(sender));
@@ -91,10 +85,7 @@ public final class ContractCommand {
         }
     }
 
-    @FromConfig(
-            value = "mine",
-            fallbackName = "mine",
-            description = "What this player has signed, and how far through each one they are")
+    @FromConfig(value = "mine", fallbackName = "mine", description = "See your contracts and your progress")
     @PlayerOnly
     public void mine(Sender sender) {
         Player player = player(sender);
@@ -120,7 +111,7 @@ public final class ContractCommand {
         }
     }
 
-    @FromConfig(value = "sign", fallbackName = "sign", description = "Sign one")
+    @FromConfig(value = "sign", fallbackName = "sign", description = "Sign a contract")
     @PlayerOnly
     public void sign(Sender sender, @Arg("contract") @SuggestUsing(ContractSuggestions.KEY) String contract) {
         Player player = player(sender);
@@ -136,17 +127,14 @@ public final class ContractCommand {
                 () -> report(player, contracts.sign(player.getUniqueId(), contract)));
     }
 
-    @FromConfig(value = "cancel", fallbackName = "cancel", description = "Walk away from one")
+    @FromConfig(value = "cancel", fallbackName = "cancel", description = "Cancel a contract")
     @PlayerOnly
     public void cancel(Sender sender, @Arg("contract") @SuggestUsing(ContractSuggestions.KEY) String contract) {
         Player player = player(sender);
         report(player, contracts.cancel(player.getUniqueId(), contract));
     }
 
-    @FromConfig(
-            value = "shift",
-            fallbackName = "shift",
-            description = "Whether the working hours of a signed contract are open right now")
+    @FromConfig(value = "shift", fallbackName = "shift", description = "See if a contract's working hours are open now")
     @PlayerOnly
     public void shift(Sender sender) {
         Player player = player(sender);

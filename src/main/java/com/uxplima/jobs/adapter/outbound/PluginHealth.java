@@ -5,6 +5,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
+import com.uxplima.jobs.application.message.Keys;
 import com.uxplima.uxmlib.health.HealthCheck;
 import com.uxplima.uxmlib.health.HealthResult;
 
@@ -17,15 +18,15 @@ public final class PluginHealth {
                 "storage",
                 () -> answers.getAsBoolean()
                         ? HealthResult.ok(where.get())
-                        : HealthResult.fail("the storage did not answer: nobody can join a job or be paid"));
+                        : HealthResult.fail(Keys.DOCTOR_STORAGE_SILENT));
     }
 
     public static HealthCheck jobs(IntSupplier read) {
         return check("jobs", () -> {
             int found = read.getAsInt();
             return found == 0
-                    ? HealthResult.fail("no job was read: there is nothing on this server to join")
-                    : HealthResult.ok(found + " jobs read");
+                    ? HealthResult.fail(Keys.DOCTOR_JOBS_NONE)
+                    : HealthResult.ok(Keys.DOCTOR_JOBS_READ, "found", found);
         });
     }
 
@@ -33,22 +34,28 @@ public final class PluginHealth {
         return check("currencies", () -> {
             List<String> found = answering.get();
             List<String> missing = absent.get();
-            String notHere = missing.isEmpty() ? "" : "; not on this server: " + String.join(", ", missing);
-            return found.isEmpty()
-                    ? HealthResult.warn("no economy answered: a job that pays money pays nothing" + notHere)
-                    : HealthResult.ok(String.join(", ", found) + notHere);
+            if (found.isEmpty()) {
+                return missing.isEmpty()
+                        ? HealthResult.warn(Keys.DOCTOR_CURRENCIES_NONE)
+                        : HealthResult.warn(Keys.DOCTOR_CURRENCIES_NONE_MISSING, "missing", String.join(", ", missing));
+            }
+            String here = String.join(", ", found);
+            return missing.isEmpty()
+                    ? HealthResult.ok(Keys.DOCTOR_CURRENCIES_FOUND, "found", here)
+                    : HealthResult.ok(
+                            Keys.DOCTOR_CURRENCIES_FOUND_MISSING, "found", here, "missing", String.join(", ", missing));
         });
     }
 
     public static HealthCheck zones(BooleanSupplier enabled, IntSupplier drawn) {
         return check("zones", () -> {
             if (!enabled.getAsBoolean()) {
-                return HealthResult.ok("zones are switched off, so work pays the same everywhere");
+                return HealthResult.ok(Keys.DOCTOR_ZONES_OFF);
             }
             int found = drawn.getAsInt();
             return found == 0
-                    ? HealthResult.warn("zones are on and none is drawn: the work pays the plain rate everywhere")
-                    : HealthResult.ok(found + " zones drawn");
+                    ? HealthResult.warn(Keys.DOCTOR_ZONES_NONE)
+                    : HealthResult.ok(Keys.DOCTOR_ZONES_DRAWN, "found", found);
         });
     }
 
@@ -56,8 +63,8 @@ public final class PluginHealth {
         return check("windows", () -> {
             int count = read.getAsInt();
             return count == 0
-                    ? HealthResult.fail("no window was read: nothing this plugin draws can open")
-                    : HealthResult.ok(count + " read");
+                    ? HealthResult.fail(Keys.DOCTOR_WINDOWS_NONE)
+                    : HealthResult.ok(Keys.DOCTOR_WINDOWS_READ, "count", count);
         });
     }
 
@@ -65,9 +72,8 @@ public final class PluginHealth {
         return check(
                 "placeholders",
                 () -> published.getAsBoolean()
-                        ? HealthResult.ok("published")
-                        : HealthResult.warn("PlaceholderAPI is not on this server, so our placeholders publish"
-                                + " nothing: every other part of the plugin works"));
+                        ? HealthResult.ok(Keys.DOCTOR_PLACEHOLDERS_PUBLISHED)
+                        : HealthResult.warn(Keys.DOCTOR_PLACEHOLDERS_ABSENT));
     }
 
     private static HealthCheck check(String name, Supplier<HealthResult> answer) {

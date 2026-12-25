@@ -41,7 +41,7 @@ import com.uxplima.uxmlib.command.annotation.annotations.Subcommand;
 import com.uxplima.uxmlib.text.Text;
 import com.uxplima.uxmlib.text.message.Messages;
 
-@FromConfig(value = JobsCommand.KEY, fallbackName = "jobs", description = "The jobs you work and what they pay")
+@FromConfig(value = JobsCommand.KEY, fallbackName = "jobs", description = "Open the jobs menu")
 public final class JobsCommand {
 
     public static final String KEY = "jobs";
@@ -101,7 +101,7 @@ public final class JobsCommand {
         menus.openBoard(player(sender));
     }
 
-    @FromConfig(value = "mine", fallbackName = "mine", description = "The jobs this player works, written out")
+    @FromConfig(value = "mine", fallbackName = "mine", description = "List the jobs you work")
     @PlayerOnly
     public void mine(Sender sender) {
         Player player = player(sender);
@@ -125,10 +125,7 @@ public final class JobsCommand {
         }
     }
 
-    @FromConfig(
-            value = "browse",
-            fallbackName = "browse",
-            description = "Every job the server has, with what it is for")
+    @FromConfig(value = "browse", fallbackName = "browse", description = "List every job and what it is for")
     @PlayerOnly
     public void browse(Sender sender) {
         Player player = player(sender);
@@ -142,7 +139,7 @@ public final class JobsCommand {
         }
     }
 
-    @FromConfig(value = "join", fallbackName = "join", description = "Sign on to a job")
+    @FromConfig(value = "join", fallbackName = "join", description = "Join a job")
     @PlayerOnly
     public void join(Sender sender, @Arg("job") @SuggestUsing(JobSuggestions.KEY) String job) {
         Player player = player(sender);
@@ -159,7 +156,7 @@ public final class JobsCommand {
                 () -> report(player, joinJob.join(player.getUniqueId(), job)));
     }
 
-    @FromConfig(value = "leave", fallbackName = "leave", description = "Walk away from a job, and pay for walking away")
+    @FromConfig(value = "leave", fallbackName = "leave", description = "Leave a job and pay the fee")
     @PlayerOnly
     public void leave(Sender sender, @Arg("job") @SuggestUsing(JobSuggestions.KEY) String job) {
         Player player = player(sender);
@@ -182,7 +179,7 @@ public final class JobsCommand {
                 () -> report(player, leaveJob.leave(player.getUniqueId(), job)));
     }
 
-    @FromConfig(value = "quit", fallbackName = "quit", description = "What leaving would cost, before it is paid")
+    @FromConfig(value = "quit", fallbackName = "quit", description = "See what leaving a job costs")
     @PlayerOnly
     public void quit(Sender sender, @Arg("job") @SuggestUsing(JobSuggestions.KEY) String job) {
         Player player = player(sender);
@@ -213,10 +210,7 @@ public final class JobsCommand {
                 Text.placeholder("experience", PaymentFeedback.format(experience)));
     }
 
-    @FromConfig(
-            value = "stats",
-            fallbackName = "stats",
-            description = "One job's level, experience and what is left to the next")
+    @FromConfig(value = "stats", fallbackName = "stats", description = "See your level and experience in a job")
     @PlayerOnly
     public void stats(Sender sender, @Arg("job") @SuggestUsing(JobSuggestions.KEY) String job) {
         Player player = player(sender);
@@ -246,10 +240,7 @@ public final class JobsCommand {
                         "remaining", PaymentFeedback.format(theJob.curve().remainingAt(employment.experience()))));
     }
 
-    @FromConfig(
-            value = "points",
-            fallbackName = "points",
-            description = "The points balance, which only the job shop spends")
+    @FromConfig(value = "points", fallbackName = "points", description = "See your job points")
     @PlayerOnly
     public void points(Sender sender) {
         Player player = player(sender);
@@ -262,7 +253,7 @@ public final class JobsCommand {
                                 repository.of(player.getUniqueId()).points())));
     }
 
-    @FromConfig(value = "top", fallbackName = "top", description = "The leaderboard")
+    @FromConfig(value = "top", fallbackName = "top", description = "See the leaderboard")
     public void top(
             Sender sender,
             @Arg(value = "job", optional = true, def = "") @SuggestUsing(BoardSuggestions.BOARD) String job,
@@ -342,7 +333,7 @@ public final class JobsCommand {
         };
     }
 
-    @FromConfig(value = "why", fallbackName = "why", description = "Why the last piece of work paid what it paid")
+    @FromConfig(value = "why", fallbackName = "why", description = "See how your last payment was worked out")
     @PlayerOnly
     public void why(Sender sender) {
         Player player = player(sender);
@@ -356,7 +347,7 @@ public final class JobsCommand {
         }
     }
 
-    @FromConfig(value = "boosters", fallbackName = "boosters", description = "What is boosting this player right now")
+    @FromConfig(value = "boosters", fallbackName = "boosters", description = "List the boosts you have now")
     @PlayerOnly
     public void boosters(Sender sender) {
         Player player = player(sender);
@@ -381,7 +372,7 @@ public final class JobsCommand {
     @FromConfig(
             value = "toggle",
             fallbackName = "toggle",
-            description = "Turn the payment line on the action bar on or off")
+            description = "Turn payment messages above the hotbar on or off")
     @PlayerOnly
     public void toggle(Sender sender) {
         Player player = player(sender);
@@ -397,10 +388,7 @@ public final class JobsCommand {
         messages.send(player, on ? Keys.BOSS_BAR_TOGGLED_ON : Keys.BOSS_BAR_TOGGLED_OFF);
     }
 
-    @FromConfig(
-            value = "menu",
-            fallbackName = "menu",
-            description = "One job's window: what it pays, the level, and the way out of it")
+    @FromConfig(value = "menu", fallbackName = "menu", description = "Open the menu of one job")
     @PlayerOnly
     public void menu(Sender sender, @Arg("job") @SuggestUsing(JobSuggestions.KEY) String job) {
         Player player = player(sender);
@@ -412,25 +400,19 @@ public final class JobsCommand {
         menus.openJob(player, found.get().id());
     }
 
-    @FromConfig(
-            value = "board",
-            fallbackName = "board",
-            description = "The leaderboard as a window rather than as lines")
+    @FromConfig(value = "board", fallbackName = "board", description = "Open the leaderboard menu")
     @PlayerOnly
     public void topWindow(Sender sender) {
         menus.openTop(player(sender));
     }
 
-    @FromConfig(value = "boosts", fallbackName = "boosts", description = "What is boosting this player, as a window")
+    @FromConfig(value = "boosts", fallbackName = "boosts", description = "Open the menu of your boosts")
     @PlayerOnly
     public void boostWindow(Sender sender) {
         menus.openBoosters(player(sender));
     }
 
-    @FromConfig(
-            value = "shop",
-            fallbackName = "shop",
-            description = "The job shop, which is the only place points are spent")
+    @FromConfig(value = "shop", fallbackName = "shop", description = "Open the shop where you spend job points")
     @PlayerOnly
     public void shop(Sender sender) {
         Player player = player(sender);
@@ -457,10 +439,7 @@ public final class JobsCommand {
         }
     }
 
-    @FromConfig(
-            value = "buy",
-            fallbackName = "buy",
-            description = "Buy one line without opening the window, for a player who prefers to type")
+    @FromConfig(value = "buy", fallbackName = "buy", description = "Buy from the job shop without opening it")
     @PlayerOnly
     public void buy(Sender sender, @Arg("entry") String entry) {
         Player player = player(sender);
@@ -489,7 +468,7 @@ public final class JobsCommand {
         }
     }
 
-    @FromConfig(value = "archive", fallbackName = "archive", description = "What is kept of the jobs this player left")
+    @FromConfig(value = "archive", fallbackName = "archive", description = "See what is kept from jobs you left")
     @PlayerOnly
     public void archive(Sender sender) {
         Player player = player(sender);
